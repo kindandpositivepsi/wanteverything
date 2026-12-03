@@ -1,0 +1,941 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Мой бюджет</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#f5f5f7;--card:#fff;--ink:#171717;--muted:#777;--line:#e9e9ed;--accent:#5b5ce2;--soft:#eeefff;--green:#169b70;--red:#e34d59}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;padding-bottom:92px}
+header{position:sticky;top:0;z-index:5;background:#ffffffed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:15px 18px;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:20px;margin:0;font-weight:800;letter-spacing:-.5px}header small{color:var(--muted);font-size:11px}
+main{max-width:720px;margin:auto;padding:16px 14px 24px}.tab{display:none}.tab.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:13px;box-shadow:0 2px 8px #11100004}
+h2{font-size:17px;margin:0 0 13px}h3{font-size:14px;margin:0;font-weight:750}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.muted{color:var(--muted)}.tiny{font-size:12px}
+.big{font-size:28px;font-weight:850;letter-spacing:-1px;margin:5px 0}.pill{background:var(--soft);color:var(--accent);padding:5px 9px;border-radius:999px;font-size:11px;font-weight:700}
+input,select,textarea{font:inherit;border:1px solid var(--line);background:#fafafa;border-radius:10px;padding:10px;color:var(--ink);min-width:0;width:100%}input[type=number]{font-weight:700}input[type=range]{padding:0;accent-color:var(--accent)}label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+.btn{border:0;border-radius:11px;padding:10px 13px;font-weight:750;background:var(--soft);color:var(--accent);cursor:pointer}.btn:disabled{opacity:.5;cursor:not-allowed}.btn.primary{background:var(--accent);color:white}.btn.ghost{background:#f2f2f5;color:#444}.btn.danger{background:#fff0f0;color:var(--red)}.btn.small{padding:7px 9px;font-size:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#f8f8fb;border-radius:13px;padding:12px}.stat .big{font-size:21px}.bar{height:9px;background:#ececf1;border-radius:99px;overflow:hidden;margin:10px 0}.bar>i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .2s}
+.allocation-chart{display:flex;align-items:center;gap:18px;margin:16px 0 8px;flex-wrap:wrap}
+.donut{width:150px;height:150px;border-radius:50%;position:relative;flex-shrink:0}
+.donut:after{content:"";position:absolute;inset:27px;background:white;border-radius:50%}
+.chart-legend{display:grid;gap:8px;flex:1;min-width:150px}
+.legend-row{display:flex;align-items:center;gap:7px;font-size:12px}
+.legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.budget-name{flex:1;min-width:0}
+.budget-name input{padding:7px;font-size:13px;font-weight:700}
+.color-input{width:38px!important;height:32px;padding:2px!important;border:0!important;background:transparent!important;cursor:pointer}
+.budgetline{padding:12px 0;border-top:1px solid var(--line)}.budgetline:first-child{border-top:0}.linehead{display:flex;justify-content:space-between;gap:8px;align-items:center}.linehead strong{font-size:13px}.inline{display:flex;gap:7px;align-items:center}.inline input{max-width:90px;padding:7px;font-size:13px}.inline select{max-width:130px;padding:7px;font-size:12px}
+.item{padding:13px 0;border-bottom:1px solid var(--line)}.item:last-child{border-bottom:0}.itemtitle{font-weight:750;line-height:1.35}.item.done .itemtitle{text-decoration:line-through;color:#999}.meta{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0}.tag{font-size:10px;border-radius:7px;padding:4px 6px;background:#f1f1f4;color:#666}.tag.hot{background:#fff0f0;color:#d34351}.tag.mid{background:#fff6df;color:#9a6a00}.tag.low{background:#eeefff;color:#5b5ce2}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.empty{text-align:center;color:var(--muted);padding:30px 10px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:10;background:#fffefdf2;backdrop-filter:blur(15px);border-top:1px solid var(--line);display:flex;padding:8px 4px calc(8px + env(safe-area-inset-bottom));justify-content:space-around}
+nav button{border:0;background:none;color:#888;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:700;min-width:68px;padding:5px;cursor:pointer}nav button b{font-size:20px;line-height:1}nav button.active{color:var(--accent)}
+dialog{border:0;border-radius:18px;padding:18px;width:min(92vw,480px);box-shadow:0 20px 80px #0003}dialog::backdrop{background:#0005;backdrop-filter:blur(3px)}.formactions{display:flex;gap:8px;margin-top:14px}.formactions button{flex:1}
+.auth-wrap{max-width:420px;margin:34px auto;padding:0 14px}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f0f0f5;padding:4px;border-radius:12px;margin-bottom:14px}
+.auth-tabs button{border:0;background:transparent;padding:9px;border-radius:9px;font-weight:750;color:#666;cursor:pointer}
+.auth-tabs button.active{background:#fff;color:var(--accent);box-shadow:0 1px 4px #0001}
+.notice{padding:11px 12px;border-radius:11px;font-size:13px;line-height:1.4;margin-top:12px}
+.notice.err{background:#fff0f0;color:#c93442;border:1px solid #ffd6da}
+.notice.ok{background:#edf9f4;color:#117a58;border:1px solid #c5eedc}
+.notice.warn{background:#fff7e6;color:#946200;border:1px solid #ffe4ad}
+.hidden{display:none!important}
+@media(min-width:600px){main{padding-top:22px}.grid2{grid-template-columns:repeat(4,1fr)}}
+</style></head>
+<body>
+<header>
+<div>
+<h1 id="appTitle">Мой бюджет</h1>
+<small id="syncStatus">Планируй. Покупай. Копи.</small>
+</div>
+<span class="pill">₴ UAH</span>
+</header>
+<!-- ЭКРАН АВТОРИЗАЦИИ / РЕГИСТРАЦИИ -->
+<div id="authScreen" class="auth-wrap hidden">
+<div class="card">
+<h2 style="margin-bottom:4px">Вход в аккаунт</h2>
+<p class="tiny muted" style="margin-top:0">Данные бюджета и виш-листа синхронизируются с сервером.</p>
+<div class="auth-tabs">
+<button type="button" id="tabLoginBtn" class="active" onclick="setAuthMode('login')">Вход</button>
+<button type="button" id="tabRegBtn" onclick="setAuthMode('register')">Регистрация</button>
+</div>
+<form id="authForm" onsubmit="handleAuthSubmit(event)">
+<label>Электронная почта</label>
+<input id="authEmail" type="email" autocomplete="email" required placeholder="name@example.com">
+<div id="loginMethodWrap" style="margin-top:8px">
+<label>Способ входа</label>
+<select id="loginMethod" onchange="toggleLoginMethod()">
+<option value="password">По паролю</option>
+<option value="magic">По ссылке на почту (без пароля)</option>
+</select>
+</div>
+<div id="passwordWrap">
+<label>Пароль</label>
+<input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="Минимум 6 символов">
+</div>
+<div id="passwordConfirmWrap" class="hidden">
+<label>Повторите пароль</label>
+<input id="authPasswordConfirm" type="password" autocomplete="new-password" minlength="6" placeholder="Повторите пароль">
+</div>
+<button id="authSubmitBtn" class="btn primary" type="submit" style="width:100%;margin-top:14px">Войти</button>
+</form>
+<div id="resendWrap" class="hidden" style="margin-top:10px">
+<button type="button" class="btn ghost small" style="width:100%" onclick="resendConfirmation()">Отправить письмо подтверждения повторно</button>
+</div>
+<div id="authNotice" class="notice hidden"></div>
+</div>
+</div>
+<!-- ОСНОВНОЕ ПРИЛОЖЕНИЕ -->
+<div id="appShell" class="hidden">
+<main>
+<section class="tab active" id="tab-budget">
+<div class="card">
+<div class="row"><h2>Распределение зарплаты</h2><span class="pill">месячный план</span></div>
+<label>Зарплата / доход за месяц, грн</label><input id="salary" type="number" min="0" step="100" value="0">
+<div class="grid2" style="margin-top:12px">
+<div class="stat"><div class="muted tiny">Распределено</div><div class="big" id="allocated">0 ₴</div></div>
+<div class="stat"><div class="muted tiny">Свободно / не распределено</div><div class="big" id="unallocated">0 ₴</div></div>
+</div><div class="bar"><i id="salaryBar" style="width:0"></i></div><div class="tiny muted" id="allocationHint"></div>
+<div class="allocation-chart"><div class="donut" id="salaryDonut" role="img" aria-label="Диаграмма распределения зарплаты"></div><div class="chart-legend" id="salaryLegend"></div></div>
+</div>
+<div class="card"><div class="row"><h2>Статьи бюджета</h2><button class="btn small" onclick="addBudget()">＋ Статья</button></div><div id="budgetRows"></div></div>
+<div class="card"><h2>Накопления</h2><div class="grid2">
+<div><label>Цель накоплений, грн</label><input id="savingGoal" type="number" min="0" step="100"></div>
+<div><label>Уже накоплено, грн</label><input id="savingCurrent" type="number" min="0" step="100"></div></div>
+<div class="bar"><i id="savingBar"></i></div><div class="row tiny"><span id="savingProgress"></span><strong id="savingLeft"></strong></div></div>
+</section>
+<section class="tab" id="tab-wishlist">
+<div class="card"><div class="row"><div><h2>Виш-лист</h2><div class="muted tiny" id="wishlistSummary"></div></div><div class="inline"><button class="btn small" onclick="addWishlistCategory()">＋ Категория</button><button class="btn primary" onclick="openItem()">＋ Добавить</button></div></div></div>
+<div class="filters"><input id="search" placeholder="Поиск хотелки…" oninput="renderWishlist()"><select id="catFilter" onchange="renderWishlist()"><option value="">Все категории</option></select><select id="priorityFilter" onchange="renderWishlist()"><option value="">Все приоритеты</option><option>🔥 Необходимо сегодня</option><option>⚡ Важно</option><option>✨ Хотелось бы</option></select><select id="statusFilter" onchange="renderWishlist()"><option value="">Все позиции</option><option value="pending">Осталось купить</option><option value="done">Куплено</option></select></div>
+<div class="card"><div id="wishlistRows"></div></div>
+</section>
+<section class="tab" id="tab-stats">
+<div class="card"><h2>Статистика покупок</h2><div class="grid2">
+<div class="stat"><div class="muted tiny">Уже потрачено</div><div class="big" id="spent">0 ₴</div></div>
+<div class="stat"><div class="muted tiny">Осталось позиций</div><div class="big" id="leftCount">0</div></div>
+<div class="stat"><div class="muted tiny">План остатка</div><div class="big" id="remainingPlan">0 ₴</div></div>
+<div class="stat"><div class="muted tiny">Прогресс</div><div class="big" id="purchaseProgress">0%</div></div>
+</div><div class="bar"><i id="purchaseBar"></i></div><div class="muted tiny" id="progressText"></div></div>
+<div class="card"><h2>Осталось по приоритетам</h2><div id="priorityStats"></div></div>
+<div class="card"><h2>Уже куплено</h2><div id="purchasedList"></div></div>
+</section>
+<!-- ВКЛАДКА АККАУНТ -->
+<section class="tab" id="tab-account">
+<div class="card">
+<div class="row">
+<div>
+<h2 style="margin-bottom:4px">Профиль</h2>
+<div class="tiny muted" id="accountEmail">—</div>
+</div>
+<span class="pill" style="background:#edf9f4;color:#169b70">Почта подтверждена</span>
+</div>
+<div style="margin-top:14px">
+<button class="btn danger" style="width:100%" onclick="logoutAccount()">Выйти из аккаунта</button>
+</div>
+</div>
+<div class="card">
+<h2>Резервное копирование и перенос данных</h2>
+<p class="tiny muted">В файл сохраняются все настройки бюджета, расчёты распределения, категории, позиции виш-листа, статистика покупок и метаданные версии и даты.</p>
+<div class="grid2" style="margin-top:10px">
+<button class="btn primary" onclick="exportData()">⬇ Экспорт JSON</button>
+<button class="btn" onclick="triggerImport()">⬆ Загрузить JSON</button>
+</div>
+<input id="importFileInput" type="file" accept=".json,application/json" class="hidden" onchange="handleImportFile(event)">
+<div id="accountNotice" class="notice hidden"></div>
+</div>
+<div class="card">
+<h2>Очистка данных</h2>
+<p class="tiny muted">Удалит все позиции виш-листа и сбросит настройки бюджета в вашем облачном аккаунте.</p>
+<button class="btn danger small" onclick="resetAll()">Очистить все данные аккаунта</button>
+</div>
+</section>
+</main>
+<nav>
+<button class="active" data-tab="budget" onclick="switchTab('budget',this)"><b>▤</b>Бюджет</button>
+<button data-tab="wishlist" onclick="switchTab('wishlist',this)"><b>♡</b>Виш-лист</button>
+<button data-tab="stats" onclick="switchTab('stats',this)"><b>▥</b>Статистика</button>
+<button data-tab="account" onclick="switchTab('account',this)"><b>☺</b>Аккаунт</button>
+</nav>
+</div>
+<dialog id="itemDialog"><form id="itemForm" onsubmit="saveItem(event)"><h2 id="dialogTitle">Позиция</h2><input type="hidden" id="itemId">
+<label>Название</label><input id="itemName" required>
+<label>Категория</label><select id="itemCategory"></select>
+<label>Приоритет</label><select id="itemPriority"></select>
+<div class="grid2"><div><label>Мин. цена, грн</label><input id="itemMin" type="number" min="0" step="1"></div><div><label>Макс. цена, грн</label><input id="itemMax" type="number" min="0" step="1"></div></div>
+<label>Фактическая цена, грн (если куплено)</label><input id="itemFact" type="number" min="0" step="1" placeholder="Не указана">
+<label>Примечания</label><textarea id="itemNotes" rows="3"></textarea>
+<label class="inline" style="margin-top:12px"><input id="itemPurchased" type="checkbox" style="width:auto"> Отмечено купленным</label>
+<div class="formactions"><button type="button" class="btn ghost" onclick="itemDialog.close()">Отмена</button><button class="btn primary" type="submit">Сохранить</button></div></form></dialog>
+<script>
+// ============================================================================
+// 1. НАСТРОЙКИ SUPABASE (вставьте свои URL и anon key из Settings -> API)
+// ============================================================================
+const SUPABASE_URL = 'https://YOUR_PROJECT_ID.supabase.co';
+const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+const APP_VERSION = '0.2.1';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+// ============================================================================
+// 2. ЕДИНЫЙ СЛОЙ ДАННЫХ И БЕЗОПАСНОСТИ (легко заменить на свой REST API позже)
+// ============================================================================
+const DEFAULT_CATS = ['⛺ Походы и альпинизм','💻 Электроника','✨ Внешний вид','📦 Другое'];
+const PALETTE = ['#5b5ce2','#16a085','#f39c12','#8e44ad','#e74c3c','#2980b9','#d35400','#2c3e50'];
+const PRIOS = ['🔥 Необходимо сегодня','⚡ Важно','✨ Хотелось бы'];
+function createEmptyState() {
+return {
+items: [],
+budget: {
+salary: 0,
+goal: 0,
+saved: 0,
+categories: [
+{name:'Обязательные расходы',percent:40,limit:0,color:'#5b5ce2'},
+{name:'Повседневные расходы',percent:25,limit:0,color:'#16a085'},
+{name:'Виш-лист / покупки',percent:20,limit:0,color:'#f39c12'},
+{name:'Накопления',percent:15,limit:0,color:'#8e44ad'}
+]
+},
+wishlistCategories: [...DEFAULT_CATS]
+};
+}
+let currentUser = null;
+let data = createEmptyState();
+let CATS = [...DEFAULT_CATS];
+let budgetSaveTimer = null;
+function setSyncStatus(text) {
+document.getElementById('syncStatus').textContent = text;
+}
+const appApi = {
+async checkLoginAllowed(email) {
+const clean = email.trim().toLowerCase();
+const localKey = 'sec_lock_' + clean;
+const localLock = Number(localStorage.getItem(localKey) || 0);
+if (localLock > Date.now()) {
+return { allowed: false, secondsLeft: Math.ceil((localLock - Date.now()) / 1000) };
+}
+try {
+const { data: res, error } = await sb.functions.invoke('auth-guard', {
+body: { action: 'check', email: clean }
+});
+if (!error && res && res.allowed === false) {
+localStorage.setItem(localKey, String(Date.now() + (res.secondsLeft || 900) * 1000));
+return res;
+}
+} catch (_) {}
+return { allowed: true, secondsLeft: 0 };
+},
+async registerFailedAttempt(email) {
+const clean = email.trim().toLowerCase();
+const countKey = 'sec_cnt_' + clean;
+const lockKey = 'sec_lock_' + clean;
+let localCount = Number(localStorage.getItem(countKey) || 0) + 1;
+localStorage.setItem(countKey, String(localCount));
+try {
+const { data: res, error } = await sb.functions.invoke('auth-guard', {
+body: { action: 'fail', email: clean }
+});
+if (!error && res) {
+if (!res.allowed) {
+localStorage.setItem(lockKey, String(Date.now() + (res.secondsLeft || 900) * 1000));
+}
+return res;
+}
+} catch (_) {}
+if (localCount >= 3) {
+localStorage.setItem(lockKey, String(Date.now() + 15 * 60 * 1000));
+return { allowed: false, attempts: localCount, maxAttempts: 3, secondsLeft: 900, alertSent: false };
+}
+return { allowed: true, attempts: localCount, maxAttempts: 3, secondsLeft: 0, alertSent: false };
+},
+async resetFailedAttempts(email) {
+const clean = email.trim().toLowerCase();
+localStorage.removeItem('sec_cnt_' + clean);
+localStorage.removeItem('sec_lock_' + clean);
+try {
+await sb.functions.invoke('auth-guard', { body: { action: 'reset', email: clean } });
+} catch (_) {}
+},
+async loadUserData(userId) {
+setSyncStatus('Синхронизация с сервером...');
+const [budgetRes, itemsRes] = await Promise.all([
+sb.from('user_budgets').select('').eq('user_id', userId).maybeSingle(),
+sb.from('wishlist_items').select('').eq('user_id', userId).order('created_at', { ascending: true })
+]);
+if (budgetRes.error) throw budgetRes.error;
+if (itemsRes.error) throw itemsRes.error;
+const state = createEmptyState();
+if (budgetRes.data) {
+state.budget.salary = Number(budgetRes.data.salary) || 0;
+state.budget.goal = Number(budgetRes.data.goal) || 0;
+state.budget.saved = Number(budgetRes.data.saved) || 0;
+if (Array.isArray(budgetRes.data.budget_categories) && budgetRes.data.budget_categories.length) {
+state.budget.categories = budgetRes.data.budget_categories;
+}
+if (Array.isArray(budgetRes.data.wishlist_categories) && budgetRes.data.wishlist_categories.length) {
+state.wishlistCategories = budgetRes.data.wishlist_categories;
+}
+} else {
+await this.saveBudget(userId, state);
+}
+state.items = (itemsRes.data || []).map(row => ({
+id: row.id,
+category: row.category,
+title: row.title,
+priority: row.priority,
+minPrice: Number(row.min_price) || 0,
+maxPrice: Number(row.max_price) || 0,
+factPrice: row.fact_price === null ? null : Number(row.fact_price),
+notes: row.notes || '',
+purchased: Boolean(row.purchased)
+}));
+setSyncStatus('Сохранено в облаке');
+return state;
+},
+async saveBudget(userId, state) {
+setSyncStatus('Сохранение...');
+const { error } = await sb.from('user_budgets').upsert({
+user_id: userId,
+salary: state.budget.salary,
+goal: state.budget.goal,
+saved: state.budget.saved,
+budget_categories: state.budget.categories,
+wishlist_categories: state.wishlistCategories,
+updated_at: new Date().toISOString()
+});
+if (error) {
+setSyncStatus('Ошибка сохранения');
+throw error;
+}
+setSyncStatus('Сохранено в облаке');
+},
+async upsertItem(userId, item) {
+setSyncStatus('Сохранение...');
+const { error } = await sb.from('wishlist_items').upsert({
+id: item.id,
+user_id: userId,
+category: item.category,
+title: item.title,
+priority: item.priority,
+min_price: item.minPrice,
+max_price: item.maxPrice,
+fact_price: item.factPrice,
+notes: item.notes,
+purchased: item.purchased,
+updated_at: new Date().toISOString()
+});
+if (error) {
+setSyncStatus('Ошибка сохранения');
+throw error;
+}
+setSyncStatus('Сохранено в облаке');
+},
+async deleteItem(userId, itemId) {
+setSyncStatus('Удаление...');
+const { error } = await sb.from('wishlist_items').delete().eq('id', itemId).eq('user_id', userId);
+if (error) {
+setSyncStatus('Ошибка удаления');
+throw error;
+}
+setSyncStatus('Сохранено в облаке');
+},
+async replaceAllData(userId, importedState) {
+setSyncStatus('Импорт данных в облако...');
+const { error: delErr } = await sb.from('wishlist_items').delete().eq('user_id', userId);
+if (delErr) throw delErr;
+await this.saveBudget(userId, importedState);
+if (importedState.items.length > 0) {
+const rows = importedState.items.map(x => ({
+id: isValidUUID(x.id) ? x.id : crypto.randomUUID(),
+user_id: userId,
+category: x.category || DEFAULT_CATS[0],
+title: x.title || 'Без названия',
+priority: PRIOS.includes(x.priority) ? x.priority : PRIOS[1],
+min_price: Math.max(0, Number(x.minPrice) || 0),
+max_price: Math.max(0, Number(x.maxPrice) || 0),
+fact_price: x.factPrice === null || x.factPrice === '' ? null : Math.max(0, Number(x.factPrice) || 0),
+notes: String(x.notes || ''),
+purchased: Boolean(x.purchased)
+}));
+const { error: insErr } = await sb.from('wishlist_items').insert(rows);
+if (insErr) throw insErr;
+}
+setSyncStatus('Данные импортированы');
+}
+};
+function isValidUUID(str) {
+return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(str || ''));
+}
+function scheduleBudgetSave() {
+if (!currentUser) return;
+clearTimeout(budgetSaveTimer);
+budgetSaveTimer = setTimeout(() => {
+appApi.saveBudget(currentUser.id, data).catch(err => console.error(err));
+}, 400);
+}
+// ============================================================================
+// 3. АВТОРИЗАЦИЯ, ПОДТВЕРЖДЕНИЕ ПОЧТЫ И ЗАЩИТА ОТ ПОДБОРА
+// ============================================================================
+let authMode = 'login';
+let lockCountdownTimer = null;
+function showAuthNotice(text, type = 'err') {
+const el = document.getElementById('authNotice');
+el.textContent = text;
+el.className = 'notice ' + type;
+}
+function hideAuthNotice() {
+document.getElementById('authNotice').className = 'notice hidden';
+}
+function setAuthMode(mode) {
+authMode = mode;
+hideAuthNotice();
+document.getElementById('resendWrap').classList.add('hidden');
+document.getElementById('tabLoginBtn').classList.toggle('active', mode === 'login');
+document.getElementById('tabRegBtn').classList.toggle('active', mode === 'register');
+document.getElementById('loginMethodWrap').classList.toggle('hidden', mode !== 'login');
+document.getElementById('passwordConfirmWrap').classList.toggle('hidden', mode !== 'register');
+document.getElementById('passwordWrap').classList.remove('hidden');
+document.getElementById('authPassword').required = true;
+document.getElementById('authPasswordConfirm').required = (mode === 'register');
+document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'Войти' : 'Зарегистрироваться';
+if (mode === 'login') toggleLoginMethod();
+}
+function toggleLoginMethod() {
+const method = document.getElementById('loginMethod').value;
+const isPass = method === 'password';
+document.getElementById('passwordWrap').classList.toggle('hidden', !isPass);
+document.getElementById('authPassword').required = isPass;
+document.getElementById('authSubmitBtn').textContent = isPass ? 'Войти' : 'Отправить ссылку для входа на почту';
+}
+function startLockCountdown(seconds) {
+clearInterval(lockCountdownTimer);
+const btn = document.getElementById('authSubmitBtn');
+let left = seconds;
+btn.disabled = true;
+const tick = () => {
+if (left <= 0) {
+clearInterval(lockCountdownTimer);
+btn.disabled = false;
+btn.textContent = authMode === 'login' ? 'Войти' : 'Зарегистрироваться';
+hideAuthNotice();
+return;
+}
+const m = Math.floor(left / 60);
+const s = String(left % 60).padStart(2, '0');
+btn.textContent = ⁠Вход заблокирован (${m}:${s})⁠;
+left--;
+};
+tick();
+lockCountdownTimer = setInterval(tick, 1000);
+}
+async function handleAuthSubmit(e) {
+e.preventDefault();
+hideAuthNotice();
+document.getElementById('resendWrap').classList.add('hidden');
+const email = document.getElementById('authEmail').value.trim().toLowerCase();
+const password = document.getElementById('authPassword').value;
+const confirmPass = document.getElementById('authPasswordConfirm').value;
+const method = document.getElementById('loginMethod').value;
+const btn = document.getElementById('authSubmitBtn');
+if (SUPABASE_URL.includes('YOUR_PROJECT_ID')) {
+showAuthNotice('Укажите SUPABASE_URL и SUPABASE_ANON_KEY в коде HTML файла.', 'warn');
+return;
+}
+btn.disabled = true;
+try {
+if (authMode === 'register') {
+if (password.length < 6) {
+showAuthNotice('Пароль должен содержать минимум 6 символов.', 'err');
+btn.disabled = false;
+return;
+}
+if (password !== confirmPass) {
+showAuthNotice('Пароли не совпадают.', 'err');
+btn.disabled = false;
+return;
+}
+const { data: signUpData, error } = await sb.auth.signUp({
+email,
+password,
+options: { emailRedirectTo: window.location.href.split('#')[0] }
+});
+if (error) {
+showAuthNotice('Ошибка регистрации: ' + error.message, 'err');
+btn.disabled = false;
+return;
+}
+if (signUpData.user && !signUpData.session) {
+showAuthNotice('Письмо для подтверждения отправлено на ' + email + '. Перейдите по ссылке в письме, чтобы активировать аккаунт.', 'ok');
+document.getElementById('resendWrap').classList.remove('hidden');
+setAuthMode('login');
+}
+btn.disabled = false;
+return;
+}
+if (method === 'magic') {
+const { error } = await sb.auth.signInWithOtp({
+email,
+options: { emailRedirectTo: window.location.href.split('#')[0] }
+});
+if (error) {
+showAuthNotice('Не удалось отправить ссылку: ' + error.message, 'err');
+} else {
+showAuthNotice('Одноразовая ссылка для входа отправлена на ' + email + '.', 'ok');
+}
+btn.disabled = false;
+return;
+}
+const guardCheck = await appApi.checkLoginAllowed(email);
+if (!guardCheck.allowed) {
+showAuthNotice('Превышено число попыток входа. Вход по паролю временно заблокирован. Проверьте почту.', 'warn');
+startLockCountdown(guardCheck.secondsLeft || 900);
+return;
+}
+const { data: signInData, error } = await sb.auth.signInWithPassword({ email, password });
+if (error) {
+const msg = error.message.toLowerCase();
+if (msg.includes('email not confirmed')) {
+showAuthNotice('Почта ещё не подтверждена! Откройте письмо от сервиса и перейдите по ссылке подтверждения.', 'warn');
+document.getElementById('resendWrap').classList.remove('hidden');
+btn.disabled = false;
+return;
+}
+const failState = await appApi.registerFailedAttempt(email);
+if (!failState.allowed) {
+const alertNote = failState.alertSent
+? ' На вашу почту отправлено предупреждение о попытке входа.'
+: '';
+showAuthNotice(⁠3 неверные попытки входа! Доступ временно заблокирован на 15 минут.${alertNote}⁠, 'err');
+startLockCountdown(failState.secondsLeft || 900);
+return;
+}
+const leftTries = (failState.maxAttempts || 3) - (failState.attempts || 1);
+showAuthNotice(⁠Неверный email или пароль. Осталось попыток до блокировки: ${leftTries}.⁠, 'err');
+btn.disabled = false;
+return;
+}
+if (!signInData.user?.email_confirmed_at) {
+await sb.auth.signOut();
+showAuthNotice('Вход запрещён: сначала подтвердите адрес электронной почты.', 'warn');
+document.getElementById('resendWrap').classList.remove('hidden');
+btn.disabled = false;
+return;
+}
+await appApi.resetFailedAttempts(email);
+btn.disabled = false;
+} catch (err) {
+showAuthNotice('Ошибка соединения: ' + (err.message || err), 'err');
+btn.disabled = false;
+}
+}
+async function resendConfirmation() {
+const email = document.getElementById('authEmail').value.trim().toLowerCase();
+if (!email) {
+showAuthNotice('Введите email в поле выше.', 'err');
+return;
+}
+const { error } = await sb.auth.resend({
+type: 'signup',
+email,
+options: { emailRedirectTo: window.location.href.split('#')[0] }
+});
+if (error) showAuthNotice('Ошибка отправки: ' + error.message, 'err');
+else showAuthNotice('Письмо подтверждения отправлено повторно на ' + email + '.', 'ok');
+}
+async function logoutAccount() {
+await sb.auth.signOut();
+}
+sb.auth.onAuthStateChange(async (event, session) => {
+const user = session?.user ?? null;
+if (user && !user.email_confirmed_at) {
+await sb.auth.signOut();
+document.getElementById('authScreen').classList.remove('hidden');
+document.getElementById('appShell').classList.add('hidden');
+showAuthNotice('Подтвердите почту по ссылке из письма, чтобы войти.', 'warn');
+return;
+}
+if (user) {
+currentUser = user;
+document.getElementById('authScreen').classList.add('hidden');
+document.getElementById('appShell').classList.remove('hidden');
+document.getElementById('accountEmail').textContent = user.email;
+try {
+data = await appApi.loadUserData(user.id);
+CATS = data.wishlistCategories;
+renderAll();
+} catch (err) {
+console.error(err);
+setSyncStatus('Ошибка загрузки данных');
+}
+} else {
+currentUser = null;
+data = createEmptyState();
+CATS = [...DEFAULT_CATS];
+document.getElementById('appShell').classList.add('hidden');
+document.getElementById('authScreen').classList.remove('hidden');
+setSyncStatus('Планируй. Покупай. Копи.');
+}
+});
+// ============================================================================
+// 4. ЛОГИКА ИНТЕРФЕЙСА БЮДЖЕТА, ВИШ-ЛИСТА, СТАТИСТИКИ И АККАУНТА
+// ============================================================================
+const salary = document.getElementById('salary');
+const savingGoal = document.getElementById('savingGoal');
+const savingCurrent = document.getElementById('savingCurrent');
+const budgetRows = document.getElementById('budgetRows');
+const salaryBar = document.getElementById('salaryBar');
+const allocationHint = document.getElementById('allocationHint');
+const savingBar = document.getElementById('savingBar');
+const savingProgress = document.getElementById('savingProgress');
+const savingLeft = document.getElementById('savingLeft');
+const catFilter = document.getElementById('catFilter');
+const priorityFilter = document.getElementById('priorityFilter');
+const statusFilter = document.getElementById('statusFilter');
+const search = document.getElementById('search');
+const wishlistSummary = document.getElementById('wishlistSummary');
+const wishlistRows = document.getElementById('wishlistRows');
+const itemId = document.getElementById('itemId');
+const dialogTitle = document.getElementById('dialogTitle');
+const itemName = document.getElementById('itemName');
+const itemCategory = document.getElementById('itemCategory');
+const itemPriority = document.getElementById('itemPriority');
+const itemMin = document.getElementById('itemMin');
+const itemMax = document.getElementById('itemMax');
+const itemFact = document.getElementById('itemFact');
+const itemNotes = document.getElementById('itemNotes');
+const itemPurchased = document.getElementById('itemPurchased');
+const itemDialog = document.getElementById('itemDialog');
+const leftCount = document.getElementById('leftCount');
+const remainingPlan = document.getElementById('remainingPlan');
+const purchaseProgress = document.getElementById('purchaseProgress');
+const purchaseBar = document.getElementById('purchaseBar');
+const progressText = document.getElementById('progressText');
+const priorityStats = document.getElementById('priorityStats');
+const purchasedList = document.getElementById('purchasedList');
+const money = n => (Number(n)||0).toLocaleString('ru-RU',{maximumFractionDigits:0})+' ₴';
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'''}[c]));
+function switchTab(t, el) {
+document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.id === 'tab-' + t));
+document.querySelectorAll('nav button').forEach(x => x.classList.toggle('active', x === el));
+document.getElementById('appTitle').textContent = {
+budget: 'Мой бюджет',
+wishlist: 'Виш-лист',
+stats: 'Статистика',
+account: 'Аккаунт'
+}[t];
+renderAll();
+}
+function renderAll() {
+renderBudget();
+renderWishlist();
+renderStats();
+}
+function computeBudgetSnapshot() {
+const b = data.budget;
+let allocatedTotal = 0;
+const categoriesBreakdown = b.categories.map((c, i) => {
+const calculatedAmount = c.limit > 0 ? c.limit : Math.round(b.salary * c.percent / 100);
+allocatedTotal += calculatedAmount;
+return {
+name: c.name,
+percent: c.percent,
+limit: c.limit,
+calculatedAmount,
+mode: c.limit > 0 ? 'limit' : 'percent',
+color: c.color || PALETTE[i % PALETTE.length]
+};
+});
+const unallocatedTotal = b.salary - allocatedTotal;
+const usedPercent = b.salary ? Math.round(allocatedTotal / b.salary * 100) : 0;
+const savingProgressPercent = b.goal ? Math.round(Math.min(100, b.saved / b.goal * 100)) : 0;
+const savingLeft = Math.max(0, b.goal - b.saved);
+return {
+salary: b.salary,
+allocatedTotal,
+unallocatedTotal,
+usedPercent,
+savingGoal: b.goal,
+savingCurrent: b.saved,
+savingProgressPercent,
+savingLeft,
+categoriesBreakdown
+};
+}
+function computeStatsSnapshot() {
+const bought = data.items.filter(x => x.purchased);
+const pending = data.items.filter(x => !x.purchased);
+const spentTotal = bought.reduce((s, x) => s + (x.factPrice ?? x.minPrice), 0);
+const remainingPlanMin = pending.reduce((s, x) => s + x.minPrice, 0);
+const remainingPlanMax = pending.reduce((s, x) => s + x.maxPrice, 0);
+const purchaseProgressPercent = data.items.length ? Math.round(bought.length / data.items.length * 100) : 0;
+const remainingByPriority = PRIOS.map(p => {
+const a = pending.filter(x => x.priority === p);
+return {
+priority: p,
+count: a.length,
+minTotal: a.reduce((s, x) => s + x.minPrice, 0),
+maxTotal: a.reduce((s, x) => s + x.maxPrice, 0)
+};
+});
+return {
+totalItems: data.items.length,
+purchasedCount: bought.length,
+remainingCount: pending.length,
+spentTotal,
+remainingPlanMin,
+remainingPlanMax,
+purchaseProgressPercent,
+remainingByPriority,
+purchasedItems: bought.map(x => ({
+id: x.id,
+title: x.title,
+category: x.category,
+amount: x.factPrice ?? x.minPrice
+}))
+};
+}
+function renderBudget() {
+const b = data.budget;
+salary.value = b.salary;
+savingGoal.value = b.goal;
+savingCurrent.value = b.saved;
+const snap = computeBudgetSnapshot();
+budgetRows.innerHTML = snap.categoriesBreakdown.map((c, i) => ⁠<div class="budgetline"><div class="linehead"><div class="budget-name"><input aria-label="Название статьи бюджета" value="${esc(c.name)}" onchange="changeBudgetName(${i},this.value)"></div><input class="color-input" type="color" aria-label="Цвет статьи" value="${c.color}" onchange="changeBudget(${i},'color',this.value)"><button class="btn danger small" onclick="delBudget(${i})">Удалить</button></div><div class="inline" style="margin:8px 0"><input aria-label="Процент" type="number" min="0" max="100" value="${c.percent}" onchange="changeBudget(${i},'percent',this.value)"> <span class="tiny muted">%</span><input aria-label="Лимит" type="number" min="0" value="${c.limit}" onchange="changeBudget(${i},'limit',this.value)"> <span class="tiny muted">лимит ₴</span></div><div class="row tiny muted"><span>${c.limit > 0 ? 'По лимиту' : 'От зарплаты'}</span><strong>${money(c.calculatedAmount)}</strong></div></div>⁠).join('');
+document.getElementById('allocated').textContent = money(snap.allocatedTotal);
+document.getElementById('unallocated').textContent = money(snap.unallocatedTotal);
+salaryBar.style.width = Math.min(100, b.salary ? snap.allocatedTotal / b.salary * 100 : 0) + '%';
+allocationHint.textContent = snap.unallocatedTotal < 0 ? 'Превышение зарплаты на ' + money(-snap.unallocatedTotal) : 'Использовано ' + snap.usedPercent + '% дохода';
+const total = snap.categoriesBreakdown.reduce((sum, x) => sum + x.calculatedAmount, 0);
+let cursor = 0;
+const gradient = snap.categoriesBreakdown.map(x => {
+const from = cursor;
+cursor += total ? x.calculatedAmount / total * 100 : 0;
+return ⁠${x.color} ${from}% ${cursor}%⁠;
+}).join(',');
+document.getElementById('salaryDonut').style.background = total ? ⁠conic-gradient(${gradient})⁠ : 'conic-gradient(#e9e9ed 0% 100%)';
+document.getElementById('salaryLegend').innerHTML = snap.categoriesBreakdown.map(x => ⁠<div class="legend-row"><i class="legend-dot" style="background:${x.color}"></i><span>${esc(x.name)}</span><strong style="margin-left:auto">${money(x.calculatedAmount)}</strong></div>⁠).join('') || '<span class="tiny muted">Добавьте статьи бюджета</span>';
+const p = b.goal ? Math.min(100, b.saved / b.goal * 100) : 0;
+savingBar.style.width = p + '%';
+savingProgress.textContent = snap.savingProgressPercent + '% накоплено';
+savingLeft.textContent = 'Осталось ' + money(snap.savingLeft);
+}
+function changeBudget(i, k, v) {
+data.budget.categories[i][k] = k === 'color' ? v : Math.max(0, Number(v) || 0);
+scheduleBudgetSave();
+renderBudget();
+}
+function changeBudgetName(i, v) {
+const name = v.trim();
+if (name) data.budget.categories[i].name = name;
+scheduleBudgetSave();
+renderBudget();
+}
+function addBudget() {
+data.budget.categories.push({
+name: 'Новая статья',
+percent: 0,
+limit: 0,
+color: PALETTE[data.budget.categories.length % PALETTE.length]
+});
+scheduleBudgetSave();
+renderBudget();
+}
+function delBudget(i) {
+data.budget.categories.splice(i, 1);
+scheduleBudgetSave();
+renderBudget();
+}
+salary.oninput = () => { data.budget.salary = Math.max(0, +salary.value || 0); scheduleBudgetSave(); renderBudget(); };
+savingGoal.oninput = () => { data.budget.goal = Math.max(0, +savingGoal.value || 0); scheduleBudgetSave(); renderBudget(); };
+savingCurrent.oninput = () => { data.budget.saved = Math.max(0, +savingCurrent.value || 0); scheduleBudgetSave(); renderBudget(); };
+function addWishlistCategory() {
+const name = prompt('Название новой категории:');
+if (!name || !name.trim()) return;
+const value = name.trim();
+if (CATS.some(c => c.toLowerCase() === value.toLowerCase())) {
+alert('Такая категория уже существует');
+return;
+}
+CATS.push(value);
+data.wishlistCategories = [...CATS];
+scheduleBudgetSave();
+renderWishlist();
+}
+function renderWishlist() {
+const cat = catFilter.value, pr = priorityFilter.value, status = statusFilter.value, q = search.value.toLowerCase();
+wishlistSummary.textContent = data.items.filter(x => x.purchased).length + ' куплено из ' + data.items.length;
+catFilter.innerHTML = '<option value="">Все категории</option>' + CATS.map(c => ⁠<option ${cat === c ? 'selected' : ''}>${esc(c)}</option>⁠).join('');
+let items = data.items.filter(x =>
+(!cat || x.category === cat) &&
+(!pr || x.priority === pr) &&
+(!status || (status === 'done' ? x.purchased : !x.purchased)) &&
+(!q || (x.title + ' ' + x.notes).toLowerCase().includes(q))
+);
+wishlistRows.innerHTML = items.length ? items.map(x => ⁠<div class="item ${x.purchased ? 'done' : ''}"><div class="row"><div class="itemtitle">${esc(x.title)}</div><input type="checkbox" style="width:20px;flex-shrink:0" ${x.purchased ? 'checked' : ''} onchange="togglePurchased('${x.id}',this.checked)" aria-label="Куплено"></div><div class="meta"><span class="tag">${esc(x.category)}</span><span class="tag ${x.priority === PRIOS[0] ? 'hot' : x.priority === PRIOS[1] ? 'mid' : 'low'}">${esc(x.priority)}</span><span class="tag">${x.purchased ? 'Куплено' : 'Осталось'}</span></div><div class="row tiny"><span class="muted">${money(x.minPrice)}${x.maxPrice !== x.minPrice ? ' – ' + money(x.maxPrice) : ''}${x.factPrice != null ? ' · факт ' + money(x.factPrice) : ''}</span><div class="inline"><button class="btn small" onclick="openItem('${x.id}')">Изменить</button><button class="btn danger small" onclick="removeItem('${x.id}')">✕</button></div></div>${x.notes ? ⁠<div class="tiny muted" style="margin-top:7px">${esc(x.notes)}</div>⁠ : ''}</div>⁠).join('') : '<div class="empty">Список пуст — нажмите «＋ Добавить»</div>';
+}
+async function togglePurchased(id, v) {
+let x = data.items.find(x => x.id === id);
+if (!x) return;
+x.purchased = v;
+if (v && x.factPrice == null) x.factPrice = x.minPrice;
+renderAll();
+if (currentUser) await appApi.upsertItem(currentUser.id, x);
+}
+async function removeItem(id) {
+if (!confirm('Удалить позицию из списка?')) return;
+data.items = data.items.filter(x => x.id !== id);
+renderAll();
+if (currentUser) await appApi.deleteItem(currentUser.id, id);
+}
+function openItem(id = '') {
+let x = data.items.find(x => x.id === id);
+itemId.value = x?.id || '';
+dialogTitle.textContent = x ? 'Редактировать позицию' : 'Новая позиция';
+itemName.value = x?.title || '';
+itemCategory.innerHTML = CATS.map(c => ⁠<option ${x?.category === c ? 'selected' : ''}>${esc(c)}</option>⁠).join('');
+itemPriority.innerHTML = PRIOS.map(p => ⁠<option ${x?.priority === p ? 'selected' : ''}>${esc(p)}</option>⁠).join('');
+itemMin.value = x?.minPrice ?? 0;
+itemMax.value = x?.maxPrice ?? 0;
+itemFact.value = x?.factPrice ?? '';
+itemNotes.value = x?.notes || '';
+itemPurchased.checked = !!x?.purchased;
+itemDialog.showModal();
+}
+async function saveItem(e) {
+e.preventDefault();
+let id = itemId.value || crypto.randomUUID();
+let x = {
+id,
+title: itemName.value.trim(),
+category: itemCategory.value,
+priority: itemPriority.value,
+minPrice: +itemMin.value || 0,
+maxPrice: +itemMax.value || 0,
+factPrice: itemFact.value === '' ? null : Math.max(0, +itemFact.value || 0),
+notes: itemNotes.value.trim(),
+purchased: itemPurchased.checked
+};
+if (x.maxPrice < x.minPrice) x.maxPrice = x.minPrice;
+if (x.purchased && x.factPrice == null) x.factPrice = x.minPrice;
+let idx = data.items.findIndex(a => a.id === id);
+if (idx < 0) data.items.push(x);
+else data.items[idx] = x;
+itemDialog.close();
+renderAll();
+if (currentUser) await appApi.upsertItem(currentUser.id, x);
+}
+function renderStats() {
+const st = computeStatsSnapshot();
+document.getElementById('spent').textContent = money(st.spentTotal);
+leftCount.textContent = st.remainingCount;
+remainingPlan.textContent = money(st.remainingPlanMin) + (st.remainingPlanMax !== st.remainingPlanMin ? ' – ' + money(st.remainingPlanMax) : '');
+purchaseProgress.textContent = st.purchaseProgressPercent + '%';
+purchaseBar.style.width = st.purchaseProgressPercent + '%';
+progressText.textContent = ⁠Выполнено ${st.purchasedCount} из ${st.totalItems} позиций⁠;
+priorityStats.innerHTML = st.remainingByPriority.map(r => ⁠<div class="budgetline"><div class="row"><strong>${esc(r.priority)}</strong><span class="tiny muted">${r.count} поз.</span></div><div style="font-weight:800;margin-top:6px">${money(r.minTotal)}${r.maxTotal !== r.minTotal ? ' – ' + money(r.maxTotal) : ''}</div></div>⁠).join('');
+purchasedList.innerHTML = st.purchasedItems.length ? st.purchasedItems.map(x => ⁠<div class="budgetline"><div class="row"><strong>${esc(x.title)}</strong><b>${money(x.amount)}</b></div></div>⁠).join('') : '<div class="empty">Пока нет отмеченных покупок</div>';
+}
+// ============================================================================
+// 5. ЭКСПОРТ / ИМПОРТ JSON И СБРОС ДАННЫХ В АККАУНТЕ
+// ============================================================================
+function showAccountNotice(text, type = 'ok') {
+const el = document.getElementById('accountNotice');
+el.textContent = text;
+el.className = 'notice ' + type;
+}
+function exportData() {
+const payload = {
+meta: {
+app: 'Мой бюджет',
+version: APP_VERSION,
+exportedAt: new Date().toISOString(),
+currency: 'UAH',
+...(currentUser?.email ? { accountEmail: currentUser.email } : {})
+},
+budget: data.budget,
+budgetCalculations: computeBudgetSnapshot(),
+wishlistCategories: data.wishlistCategories,
+items: data.items,
+statistics: computeStatsSnapshot()
+};
+let blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+let a = document.createElement('a');
+a.href = URL.createObjectURL(blob);
+a.download = ⁠budget-wishlist-backup-${new Date().toISOString().slice(0, 10)}.json⁠;
+a.click();
+URL.revokeObjectURL(a.href);
+showAccountNotice(⁠Файл резервной копии (v${APP_VERSION}) успешно скачан.⁠, 'ok');
+}
+function triggerImport() {
+document.getElementById('importFileInput').click();
+}
+async function handleImportFile(event) {
+const file = event.target.files?.[0];
+event.target.value = '';
+if (!file) return;
+try {
+const text = await file.text();
+const parsed = JSON.parse(text);
+if (!parsed || !Array.isArray(parsed.items) || !parsed.budget) {
+showAccountNotice('Неверный формат файла. Ожидается JSON экспорта бюджета и виш-листа.', 'err');
+return;
+}
+const metaInfo = [];
+if (parsed.meta?.version) metaInfo.push(⁠версия ${parsed.meta.version}⁠);
+if (parsed.meta?.exportedAt) {
+const dt = new Date(parsed.meta.exportedAt);
+if (!isNaN(dt)) metaInfo.push(⁠от ${dt.toLocaleString('ru-RU')}⁠);
+}
+if (parsed.meta?.accountEmail) metaInfo.push(⁠аккаунт ${parsed.meta.accountEmail}⁠);
+const metaSuffix = metaInfo.length ? ⁠ (${metaInfo.join(', ')})⁠ : '';
+if (!confirm(⁠Загрузить ${parsed.items.length} поз. и настройки бюджета из файла${metaSuffix}? Текущие данные в аккаунте будут заменены.⁠)) {
+return;
+}
+const normalized = createEmptyState();
+normalized.budget.salary = Math.max(0, Number(parsed.budget.salary) || 0);
+normalized.budget.goal = Math.max(0, Number(parsed.budget.goal) || 0);
+normalized.budget.saved = Math.max(0, Number(parsed.budget.saved) || 0);
+if (Array.isArray(parsed.budget.categories) && parsed.budget.categories.length) {
+normalized.budget.categories = parsed.budget.categories.map((c, i) => ({
+name: String(c.name || 'Статья'),
+percent: Math.max(0, Number(c.percent) || 0),
+limit: Math.max(0, Number(c.limit) || 0),
+color: c.color || PALETTE[i % PALETTE.length]
+}));
+}
+if (Array.isArray(parsed.wishlistCategories) && parsed.wishlistCategories.length) {
+normalized.wishlistCategories = parsed.wishlistCategories.map(String);
+}
+normalized.items = parsed.items.map(x => ({
+id: isValidUUID(x.id) ? x.id : crypto.randomUUID(),
+category: String(x.category || normalized.wishlistCategories[0] || DEFAULT_CATS[0]),
+title: String(x.title || 'Без названия'),
+priority: PRIOS.includes(x.priority) ? x.priority : PRIOS[1],
+minPrice: Math.max(0, Number(x.minPrice) || 0),
+maxPrice: Math.max(0, Number(x.maxPrice) || 0),
+factPrice: x.factPrice === null || x.factPrice === '' ? null : Math.max(0, Number(x.factPrice) || 0),
+notes: String(x.notes || ''),
+purchased: Boolean(x.purchased)
+}));
+if (currentUser) {
+await appApi.replaceAllData(currentUser.id, normalized);
+data = await appApi.loadUserData(currentUser.id);
+CATS = data.wishlistCategories;
+renderAll();
+showAccountNotice(⁠Данные из файла «${file.name}»${metaSuffix} загружены (${data.items.length} поз.).⁠, 'ok');
+}
+} catch (err) {
+showAccountNotice('Ошибка при чтении или загрузке файла: ' + (err.message || err), 'err');
+}
+}
+async function resetAll() {
+if (!confirm('Очистить весь виш-лист и сбросить настройки бюджета в облаке?')) return;
+const emptyState = createEmptyState();
+if (currentUser) {
+await appApi.replaceAllData(currentUser.id, emptyState);
+data = await appApi.loadUserData(currentUser.id);
+CATS = data.wishlistCategories;
+renderAll();
+showAccountNotice('Все данные аккаунта очищены.', 'warn');
+}
+}
+</script></body></html>

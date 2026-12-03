@@ -1,0 +1,282 @@
+{
+"meta": {
+"app": "Мой бюджет",
+"version": "0.2.1",
+"exportedAt": "2026-12-03T10:04:00.000Z",
+"currency": "UAH"
+},
+"budget": {
+"salary": 42000,
+"goal": 0,
+"saved": 0,
+"categories": [
+{
+"name": "Обязательные расходы",
+"percent": 40,
+"limit": 0,
+"color": "#5b5ce2"
+},
+{
+"name": "Повседневные расходы",
+"percent": 25,
+"limit": 0,
+"color": "#16a085"
+},
+{
+"name": "Виш-лист / покупки",
+"percent": 20,
+"limit": 0,
+"color": "#f39c12"
+},
+{
+"name": "Накопления",
+"percent": 15,
+"limit": 0,
+"color": "#8e44ad"
+}
+]
+},
+"budgetCalculations": {
+"salary": 42000,
+"allocatedTotal": 42000,
+"unallocatedTotal": 0,
+"usedPercent": 100,
+"savingGoal": 0,
+"savingCurrent": 0,
+"savingProgressPercent": 0,
+"savingLeft": 0,
+"categoriesBreakdown": [
+{
+"name": "Обязательные расходы",
+"percent": 40,
+"limit": 0,
+"calculatedAmount": 16800,
+"mode": "percent",
+"color": "#5b5ce2"
+},
+{
+"name": "Повседневные расходы",
+"percent": 25,
+"limit": 0,
+"calculatedAmount": 10500,
+"mode": "percent",
+"color": "#16a085"
+},
+{
+"name": "Виш-лист / покупки",
+"percent": 20,
+"limit": 0,
+"calculatedAmount": 8400,
+"mode": "percent",
+"color": "#f39c12"
+},
+{
+"name": "Накопления",
+"percent": 15,
+"limit": 0,
+"calculatedAmount": 6300,
+"mode": "percent",
+"color": "#8e44ad"
+}
+]
+},
+"wishlistCategories": [
+"⛺ Походы и альпинизм",
+"💻 Электроника",
+"✨ Внешний вид",
+"📦 Другое"
+],
+"items": [
+{
+"id": "1",
+"category": "⛺ Походы и альпинизм",
+"title": "Налобный фонарь Mächtz MHL-2208 M",
+"priority": "🔥 Необходимо сегодня",
+"minPrice": 1090,
+"maxPrice": 1090,
+"factPrice": null,
+"notes": "800 лм, IP65, красный свет, аккумулятор 18650 Type-C",
+"purchased": false
+},
+{
+"id": "2",
+"category": "⛺ Походы и альпинизм",
+"title": "Кроссовки HOKA® U TOR SUMMIT (Основной выбор)",
+"priority": "⚡ Важно",
+"minPrice": 7650,
+"maxPrice": 9600,
+"factPrice": null,
+"notes": "Отличная амортизация и удобный треккинг",
+"purchased": false
+},
+{
+"id": "3",
+"category": "⛺ Походы и альпинизм",
+"title": "Рюкзак Naturehike Rock 60+5 л",
+"priority": "⚡ Важно",
+"minPrice": 5000,
+"maxPrice": 6300,
+"factPrice": null,
+"notes": "Легкий объемный рюкзак",
+"purchased": false
+},
+{
+"id": "4",
+"category": "⛺ Походы и альпинизм",
+"title": "Коврик Naturehike R5.8 Winter Insulated Mat",
+"priority": "⚡ Важно",
+"minPrice": 4700,
+"maxPrice": 6900,
+"factPrice": null,
+"notes": "Теплый 4-сезонный надувной коврик",
+"purchased": false
+},
+{
+"id": "5",
+"category": "⛺ Походы и альпинизм",
+"title": "Палатка Tramp Sarma 2 v2",
+"priority": "✨ Хотелось бы",
+"minPrice": 8500,
+"maxPrice": 8800,
+"factPrice": null,
+"notes": "Штормовая двухместная палатка",
+"purchased": false
+},
+{
+"id": "6",
+"category": "💻 Электроника",
+"title": "Беспроводные наушники Apple AirPods 2 (Б/У)",
+"priority": "🔥 Необходимо сегодня",
+"minPrice": 1500,
+"maxPrice": 1500,
+"factPrice": 1500,
+"notes": "1 350 грн + 150 грн доставка; классические вкладыши Lightning / Wireless Case",
+"purchased": true
+},
+{
+"id": "7",
+"category": "💻 Электроника",
+"title": "Wi-Fi роутер Xiaomi AX3000T",
+"priority": "🔥 Необходимо сегодня",
+"minPrice": 1400,
+"maxPrice": 1900,
+"factPrice": null,
+"notes": "Wi-Fi 6, 4 гигабитных порта, поддержка OpenWrt",
+"purchased": false
+},
+{
+"id": "8",
+"category": "💻 Электроника",
+"title": "Игровой ноутбук (На выбор)",
+"priority": "⚡ Важно",
+"minPrice": 28000,
+"maxPrice": 58000,
+"factPrice": null,
+"notes": "Lenovo Legion 5 Pro 16ACH6H (~35 000–45 000 грн); Acer Nitro 5 RTX 3060 (~28 000–35 000 грн); ASUS TUF Gaming A15 FA507 (~43 000–58 000 грн)",
+"purchased": false
+},
+{
+"id": "9",
+"category": "💻 Электроника",
+"title": "Монитор 27" 2K BenQ MOBIUZ EX2710Q (Искать б/у)",
+"priority": "✨ Хотелось бы",
+"minPrice": 8500,
+"maxPrice": 11000,
+"factPrice": null,
+"notes": "2K QHD, IPS, 165 Гц, звук treVolo",
+"purchased": false
+},
+{
+"id": "10",
+"category": "💻 Электроника",
+"title": "Игровая консоль Xbox Series X 1TB",
+"priority": "✨ Хотелось бы",
+"minPrice": 23000,
+"maxPrice": 35000,
+"factPrice": null,
+"notes": "Новый ~25 500–35 000 грн, Б/У ~23 000–25 500 грн",
+"purchased": false
+},
+{
+"id": "11",
+"category": "💻 Электроника",
+"title": "Телевизор 4K (На выбор)",
+"priority": "✨ Хотелось бы",
+"minPrice": 11500,
+"maxPrice": 35000,
+"factPrice": null,
+"notes": "Samsung 55" QLED 120Hz (~24 000–35 000 грн); Samsung 43" QLED 4K (~15 000–25 000 грн); Samsung 50" 4K 60Hz (~11 500–16 500 грн)",
+"purchased": false
+},
+{
+"id": "12",
+"category": "💻 Электроника",
+"title": "Электронная книга Xteink X4 Pro",
+"priority": "✨ Хотелось бы",
+"minPrice": 2500,
+"maxPrice": 3500,
+"factPrice": null,
+"notes": "Компактный E-Ink ридер с магнитным креплением (MagSafe)",
+"purchased": false
+},
+{
+"id": "13",
+"category": "✨ Внешний вид",
+"title": "Духи Dior Homme Cologne 75 мл",
+"priority": "✨ Хотелось бы",
+"minPrice": 3800,
+"maxPrice": 4800,
+"factPrice": null,
+"notes": "Свежий цитрусовый аромат (бергамот, грейпфрут, белый мускус)",
+"purchased": false
+},
+{
+"id": "14",
+"category": "📦 Другое",
+"title": "POD-система Vaporesso XROS 6 (1800 мАч)",
+"priority": "🔥 Необходимо сегодня",
+"minPrice": 1150,
+"maxPrice": 1200,
+"factPrice": null,
+"notes": "Аккумулятор 1800 мАч, до 30 Вт, TFT-экран 0.88", зарядка Type-C 3A, COREX 3.0",
+"purchased": false
+}
+],
+"statistics": {
+"totalItems": 14,
+"purchasedCount": 1,
+"remainingCount": 13,
+"spentTotal": 1500,
+"remainingPlanMin": 106790,
+"remainingPlanMax": 183090,
+"purchaseProgressPercent": 7,
+"remainingByPriority": [
+{
+"priority": "🔥 Необходимо сегодня",
+"count": 3,
+"minTotal": 3640,
+"maxTotal": 4190
+},
+{
+"priority": "⚡ Важно",
+"count": 4,
+"minTotal": 45350,
+"maxTotal": 80800
+},
+{
+"priority": "✨ Хотелось бы",
+"count": 6,
+"minTotal": 57800,
+"maxTotal": 98100
+}
+],
+"purchasedItems": [
+{
+"id": "6",
+"title": "Беспроводные наушники Apple AirPods 2 (Б/У)",
+"category": "💻 Электроника",
+"amount": 1500
+}
+]
+}
+}
